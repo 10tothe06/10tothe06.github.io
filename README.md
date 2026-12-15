@@ -1,2 +1,2 @@
-# 10tothe6.github.io
+# 10tothe06.github.io
 It's website time.
