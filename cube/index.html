@@ -50,6 +50,14 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+
+    const clock = new THREE.Clock();
+    clock.start();
+
+    const loader = new OBJLoader();
+
+    let object_reference = null;
 
     // Scene
     const scene = new THREE.Scene();
@@ -82,32 +90,34 @@
     fillLight.position.set(-4, 2, -3);
     scene.add(fillLight);
 
-    // Cube with different colored faces
-    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    // test
+    loader.load('models/teapot.obj', (object) => {
+      let mesh = null;
+      object.traverse((child) => {
+          if (child.isMesh && !mesh) {
+              mesh = child;
+          }
+      });
 
-    const materials = [
-      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, metalness: 0.1 }), // right  - red
-      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3, metalness: 0.1 }), // left   - green
-      new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3, metalness: 0.1 }), // top    - blue
-      new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.3, metalness: 0.1 }), // bottom - yellow
-      new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.3, metalness: 0.1 }), // front  - purple
-      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3, metalness: 0.1 }), // back   - orange
-    ];
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: true });
 
-    const cube = new THREE.Mesh(geometry, materials);
-    scene.add(cube);
+     
+      object.scale.set(1, 1, 1);
+     
 
-    // Subtle wireframe overlay for definition
-    const edges = new THREE.EdgesGeometry(geometry);
-    const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })
-    );
-    cube.add(line);
+      scene.add(object);
+
+      object_reference = object;
+    });
+    
+    
+
+    
 
     // Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.enablePan = false;
     controls.dampingFactor = 0.08;
     controls.minDistance = 3;
     controls.maxDistance = 20;
@@ -124,6 +134,12 @@
     function animate() {
       requestAnimationFrame(animate);
       controls.update();
+
+      if (object_reference != null) {
+        object_reference.position.set(0,Math.sin(10 * clock.getElapsedTime()) * 0.2 - 1,0);
+        object_reference.rotation.set(0,clock.getElapsedTime(),0);
+      }
+
       renderer.render(scene, camera);
     }
     animate();
