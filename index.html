@@ -3,418 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maximilian McDiarmid</title>
+  <title>Interactive 3D Cube</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --accent: #38bdf8;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-    }
-
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, sans-serif;
+      box-sizing: border-box;
     }
-
     body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      overflow: hidden;
+      background: #0a0a0f;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e0e0e0;
     }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
+    canvas {
+      display: block;
     }
-
-    header {
-      padding: 4rem 1rem 2rem;
-      text-align: center;
+    #info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(20, 20, 30, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-
-    header h1 {
-      font-size: 2.5rem;
-    }
-
-    header p {
-      color: var(--muted);
-      margin-top: 0.5rem;
-    }
-
-    nav {
-      margin-top: 1.5rem;
-    }
-
-    nav a {
-      margin: 0 1rem;
-      font-weight: 500;
-    }
-
-    section {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 4rem 1rem;
-    }
-
-    h2 {
-      font-size: 2rem;
-      margin-bottom: 1.5rem;
-      border-left: 4px solid var(--accent);
-      padding-left: 0.75rem;
-    }
-
-   /* ---------- SKILLS CONTINUOUS SCROLLER ---------- */
-
-    .skills-wrapper {
-    overflow: hidden;
-    position: relative;
-    }
-
-    .skills-scroll {
-    display: flex;
-    gap: 1.5rem;
-    width: max-content;
-    animation: scroll-left 5s linear infinite;
-    }
-
-    @keyframes scroll-left {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(-50%);
-    }
-    }
-
-    /* ---------- BOBBING ANIMATION FOR LOGOS ---------- */
-    @keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-    }
-
-    .skill-card img {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-    margin-bottom: 0.75rem;
-    animation: bob 2s ease-in-out infinite;
-    }
-
-    /* .skill-card img:nth-child(1) { animation-delay: 0s; }
-    .skill-card img:nth-child(2) { animation-delay: 1s; }
-    .skill-card img:nth-child(3) { animation-delay: 0s; }
-    .skill-card img:nth-child(4) { animation-delay: 2s; }
-    .skill-card img:nth-child(5) { animation-delay: 4s; }
-    .skill-card img:nth-child(6) { animation-delay: 2s; }
-    .skill-card img:nth-child(7) { animation-delay: 6s; }
-    .skill-card img:nth-child(8) { animation-delay: 1s; }
-    .skill-card img:nth-child(9) { animation-delay: 5s; }
-    .skill-card img:nth-child(10) { animation-delay: 3s; }
-    .skill-card img:nth-child(11) { animation-delay: 2s; }
-
-    .skill-card img:nth-child(12) { animation-delay: 0s; }
-    .skill-card img:nth-child(13) { animation-delay: 1s; }
-    .skill-card img:nth-child(14) { animation-delay: 0s; }
-    .skill-card img:nth-child(15) { animation-delay: 2s; }
-    .skill-card img:nth-child(16) { animation-delay: 4s; }
-    .skill-card img:nth-child(17) { animation-delay: 2s; }
-    .skill-card img:nth-child(18) { animation-delay: 6s; }
-    .skill-card img:nth-child(19) { animation-delay: 1s; }
-    .skill-card img:nth-child(20) { animation-delay: 5s; }
-    .skill-card img:nth-child(21) { animation-delay: 3s; }
-    .skill-card img:nth-child(22) { animation-delay: 2s; } */
-
-    .skills-wrapper:hover .skills-scroll {
-    animation-play-state: paused;
-    }
-
-    .skill-card {
-      min-width: 140px;
-      background: var(--card);
-      border-radius: 1rem;
-      padding: 1.25rem;
-      text-align: center;
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-
-    .skill-card:hover {
-      transform: translateY(-6px);
-    }
-
-    .skill-card img {
-      width: 60px;
-      height: 60px;
-      object-fit: contain;
-      margin-bottom: 0.75rem;
-    }
-
-    .skill-card span {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    /* ---------- PROJECTS ---------- */
-
-    .projects {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .card {
-      background: var(--card);
-      padding: 1.5rem;
-      border-radius: 0.75rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-
-    .card h3 {
-      margin-bottom: 0.5rem;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--muted);
-      font-size: 0.9rem;
+    #info strong {
+      color: #7dd3fc;
     }
   </style>
-  <link rel="shortcut icon" href="/img/profile_favicon.ico">
 </head>
-
 <body>
-
-<header>
-    <img width = "500px" src="/img/profile_logo.png" alt="HTML">
-  <h1>...also known as Maximilian McDiarmid</h1>
-  <p>Amateur Web Developer • Video Game Designer • Programmer • Artist • Blender User • Composer</p>
-  <nav>
-    <a href="#skills">Skills</a>
-    <a href="#about">About</a>
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
-  </nav>
-</header>
-
-<!-- SKILLS AT TOP -->
-<section id="skills">
-  <h2>Skills</h2>
-
-  <div class="skills-wrapper">
-    <div class="skills-scroll">
-
-      <!-- ORIGINAL SET -->
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML">
-        <span>HTML</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS">
-        <span>CSS</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript">
-        <span>JavaScript</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java">
-        <span>Java</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
-        <span>Python</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++">
-        <span>C++</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" alt="C#">
-        <span>C#</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" alt="Unity">
-        <span>Unity</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg" alt="Blender">
-        <span>Blender</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://upload.wikimedia.org/wikipedia/en/6/69/FL_Studio_11_just_logo.png" alt="FL Studio">
-        <span>FL Studio</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://raw.githubusercontent.com/wpilibsuite/branding/main/export/png/wpilib-icon-256.png" alt="WPILib">
-        <span>WPILib</span>
-      </div>
-
-      <!-- DUPLICATE SET (for seamless loop) -->
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML">
-        <span>HTML</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS">
-        <span>CSS</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript">
-        <span>JavaScript</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java">
-        <span>Java</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
-        <span>Python</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++">
-        <span>C++</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" alt="C#">
-        <span>C#</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" alt="Unity">
-        <span>Unity</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg" alt="Blender">
-        <span>Blender</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://upload.wikimedia.org/wikipedia/en/6/69/FL_Studio_11_just_logo.png" alt="FL Studio">
-        <span>FL Studio</span>
-      </div>
-
-      <div class="skill-card">
-        <img src="https://raw.githubusercontent.com/wpilibsuite/branding/main/export/png/wpilib-icon-256.png" alt="WPILib">
-        <span>WPILib</span>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<section id="about">
-  <h2>About Me</h2>
-  <p style="max-width:700px;color:var(--muted)">
-    I'm a video game developer by trade, but I mess around with a whole bunch of things. 
-    If I were you I would stop reading this section (because it's boring) and go look at the 'Projects' section, where all my work is.
-    If you're still reading for some reason, try holding the ALT key and watch the logos in the 'Skills' section.
-  </p>
-</section>
-
-<section id="projects">
-  <h2>Projects</h2>
-  <div class="projects">
-
-    <div class="card">
-      <img src="img/project thumbnails/moleculemaker_thumb.png" alt="Project Two Screenshot" style="width:100%; border-radius:0.75rem; margin-bottom:1rem;">
-      <h3>Molecule Maker</h3>
-      <p>An unconventional CAD program for molecules.</p>
-      <p><a href="https://github.com/10tothe6/moleculemaker">View Project →</a></p>
-    </div>
-
-    <div class="card">
-      <img src="img/project thumbnails/drivetools_thumb.png" alt="Project Two Screenshot" style="width:100%; border-radius:0.75rem; margin-bottom:1rem;">
-      <h3>Drivetools</h3>
-      <p>An FRC robotics dashboard.</p>
-      <p><a href="https://github.com/full-auto-robots/drivetools">View Project →</a></p>
-    </div>
-
-    <div class="card">
-      <img src="img/project thumbnails/tempest_thumb.png" alt="Project Two Screenshot" style="width:100%; border-radius:0.75rem; margin-bottom:1rem;">
-      <h3>Tempest (Old)</h3>
-      <p>My first solid game.</p>
-      <p><a href="https://github.com/10tothe6/tempest">View Project →</a></p>
-    </div>
-
-    <div class="card">
-      <img src="img/project thumbnails/pstr_thumb.png" alt="Project Two Screenshot" style="width:100%; border-radius:0.75rem; margin-bottom:1rem;">
-      <h3>PSTR (Old)</h3>
-      <p>A game I once made for a game jam.</p>
-      <p><a href="https://github.com/10tothe6/press-shift-to-roll">View Project →</a></p>
-    </div>
-
-  </div>
-</section>
-
-<section id="contact">
-  <h2>Contact</h2>
-  <p>
-    Email: <a href="maximilianmcdiarmid@gmail.com">maximilianmcdiarmid@gmail.com</a><br>
-    GitHub: <a href="https://www.github.com/10tothe6">https://www.github.com/10tothe6</a><br>
-    LinkedIn: <a href="https://www.linkedin.com/in/maximilian-mcdiarmid-49a0493a5/  ">https://www.linkedin.com/in/maximilian-mcdiarmid-49a0493a5/</a>
-  </p>
-</section>
-
-<footer>
-  © 2026 Maximilian McDiarmid
-</footer>
-
-<script>
-  const skillsScroll = document.querySelector('.skills-scroll');
-
-  // Default animation speed
-  let normalSpeed = '5s';
-  let fastSpeed = '1s'; // Speed when ALT is held
-
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey) {
-      skillsScroll.style.animationDuration = fastSpeed;
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
     }
-  });
+  </script>
 
-  document.addEventListener('keyup', (e) => {
-    if (!e.altKey) {
-      skillsScroll.style.animationDuration = normalSpeed;
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+    import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+    import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+
+    const clock = new THREE.Clock();
+    clock.start();
+
+    const loader = new OBJLoader();
+    const font_loader = new FontLoader();
+
+    let object_reference = null;
+
+    // Scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a0f);
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(
+      50,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(3.5, 2.5, 4.5);
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(5, 8, 6);
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x88aaff, 0.4);
+    fillLight.position.set(-4, 2, -3);
+    scene.add(fillLight);
+
+    // test
+    loader.load('teapot.obj', (object) => {
+      let mesh = null;
+      object.traverse((child) => {
+          if (child.isMesh && !mesh) {
+              mesh = child;
+          }
+      });
+
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: true });
+
+     
+      object.scale.set(1, 1, 1);
+     
+
+      scene.add(object);
+
+      object_reference = object;
+    });
+    
+    
+    
+    const font = await font_loader.loadAsync( 'Terminal_Normal.json' );
+    const font_geometry = new TextGeometry( 'Hello three.js!', {
+      font: font,
+      size: 80,
+      depth: 5,
+      curveSegments: 12
+    } );
+    
+    const font_materials = [
+    new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false }),
+    ];
+    const font_mesh = new THREE.Mesh(font_geometry, font_materials);
+    font_mesh.scale.set(0.01,0.01,0.01);
+    scene.add(font_mesh);
+    
+
+    // Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 3;
+    controls.maxDistance = 20;
+    controls.target.set(0, 0, 0);
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+
+      if (object_reference != null) {
+        object_reference.position.set(0,Math.sin(10 * clock.getElapsedTime()) * 0.2 - 1,0);
+        object_reference.rotation.set(0,clock.getElapsedTime(),0);
+      }
+
+      renderer.render(scene, camera);
     }
-  });
-
-  // Also reset if user releases ALT while focus is elsewhere
-  window.addEventListener('blur', () => {
-    skillsScroll.style.animationDuration = normalSpeed;
-  });
-</script>
-
+    animate();
+  </script>
 </body>
 </html>
