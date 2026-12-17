@@ -41,8 +41,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+        "three": "https://unpkg.com/three@0.183.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.183.0/examples/jsm/"
       }
     }
   </script>
@@ -53,6 +53,7 @@
     import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
     import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
     import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+    
 
     const clock = new THREE.Clock();
     clock.start();
@@ -60,7 +61,24 @@
     const loader = new OBJLoader();
     const font_loader = new FontLoader();
 
-    let object_reference = null;
+    // Audio
+    var cube_sfx_1 = new Audio('cube_sfx_1.wav');
+    var cube_sfx_2 = new Audio('cube_sfx_2.wav');
+    var cube_sfx_3 = new Audio('cube_sfx_3.wav');
+    var cube_sfx_4 = new Audio('cube_sfx_4.wav');
+    var cube_sfx_5 = new Audio('cube_sfx_5.wav');
+    var cube_sfx_6 = new Audio('cube_sfx_6.wav');
+
+    // Object references
+    let sliding_door_1 = null;
+    let sliding_door_2 = null;
+    let hinged_door = null;
+
+    // Misc.
+    let sliding_door_1_target = null;
+    let sliding_door_2_target = null;
+    
+    let hinged_door_target = null;
 
     // Scene
     const scene = new THREE.Scene();
@@ -82,7 +100,7 @@
     document.body.appendChild(renderer.domElement);
 
     // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -93,8 +111,12 @@
     fillLight.position.set(-4, 2, -3);
     scene.add(fillLight);
 
-    // test
-    loader.load('teapot.obj', (object) => {
+    // ************************
+    // Mesh Loading
+    // ************************
+
+    // cube base
+    loader.load('cube_base.obj', (object) => {
       let mesh = null;
       object.traverse((child) => {
           if (child.isMesh && !mesh) {
@@ -102,33 +124,72 @@
           }
       });
 
-      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: true });
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeff0000, wireframe: false });
 
      
       object.scale.set(1, 1, 1);
+      scene.add(object);
+    });
+
+    // hinged door
+    loader.load('cube_hinged_door.obj', (object) => {
+      let mesh = null;
+      object.traverse((child) => {
+          if (child.isMesh && !mesh) {
+              mesh = child;
+          }
+      });
+
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false });
+
      
+      object.scale.set(1, 1, 1);
+
+      object.pivot = new THREE.Vector3(-1,0,-1);
 
       scene.add(object);
 
-      object_reference = object;
+      hinged_door = object;
+    });
+
+    // sliding door 1
+    loader.load('cube_sliding_door_1.obj', (object) => {
+      let mesh = null;
+      object.traverse((child) => {
+          if (child.isMesh && !mesh) {
+              mesh = child;
+          }
+      });
+
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false });
+
+     
+      object.scale.set(1, 1, 1);
+      scene.add(object);
+
+      sliding_door_1 = object;
+    });
+    
+    // sliding door 2
+    loader.load('cube_sliding_door_2.obj', (object) => {
+      let mesh = null;
+      object.traverse((child) => {
+          if (child.isMesh && !mesh) {
+              mesh = child;
+          }
+      });
+
+      mesh.material = new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false });
+
+     
+      object.scale.set(1, 1, 1);
+      scene.add(object);
+
+      sliding_door_2 = object;
     });
     
     
     
-    const font = await font_loader.loadAsync( 'Terminal_Normal.json' );
-    const font_geometry = new TextGeometry( 'Hello three.js!', {
-      font: font,
-      size: 80,
-      depth: 5,
-      curveSegments: 12
-    } );
-    
-    const font_materials = [
-    new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false }),
-    ];
-    const font_mesh = new THREE.Mesh(font_geometry, font_materials);
-    font_mesh.scale.set(0.01,0.01,0.01);
-    scene.add(font_mesh);
     
 
     // Controls
@@ -150,16 +211,96 @@
     // Animation loop
     function animate() {
       requestAnimationFrame(animate);
+
+      updateCube();
+
       controls.update();
-
-      if (object_reference != null) {
-        object_reference.position.set(0,Math.sin(10 * clock.getElapsedTime()) * 0.2 - 1,0);
-        object_reference.rotation.set(0,clock.getElapsedTime(),0);
-      }
-
       renderer.render(scene, camera);
     }
     animate();
+
+    function updateCube() {
+      let side_index = getClosestCardinalAxis(camera);
+
+      if (side_index == 3 && (sliding_door_1 != null && sliding_door_2 != null)) {
+
+        if (sliding_door_1_target.x == 0) {
+          cube_sfx_1.pause();
+          cube_sfx_1.currentTime = 0;
+          cube_sfx_1.play();
+        }
+
+        sliding_door_1_target = new THREE.Vector3(0.9,0,0);
+        sliding_door_2_target = new THREE.Vector3(-0.9,0,0);
+      } else {
+        sliding_door_1_target = new THREE.Vector3(0,0,0);
+        sliding_door_2_target = new THREE.Vector3(0,0,0);
+      }
+
+      if (side_index == 4) {
+        if (hinged_door_target == 0) {
+          cube_sfx_2.pause();
+          cube_sfx_2.currentTime = 0;
+          cube_sfx_2.play();
+        }
+
+        hinged_door_target = 90 / 180 * 3.141592;
+
+        
+        
+      } else {
+        hinged_door_target = 0
+      }
+
+      if (sliding_door_1_target != null) {
+        sliding_door_1.position.lerp(sliding_door_1_target, 0.05);
+        sliding_door_2.position.lerp(sliding_door_2_target, 0.05);
+      }
+
+      if (hinged_door_target != null) {
+        hinged_door.rotation.y = lerp(hinged_door.rotation.y, hinged_door_target, 0.05);
+      }
+    }
+
+    function getClosestCardinalAxis(camera) {
+      const pos = new THREE.Vector3();
+      camera.getWorldPosition(pos); // robust even if camera is nested
+
+      // Handle the degenerate case (camera at origin)
+      if (pos.lengthSq() < 1e-10) return 1; // arbitrary default (+X)
+
+      const absX = Math.abs(pos.x);
+      const absY = Math.abs(pos.y);
+      const absZ = Math.abs(pos.z);
+
+      // Largest absolute component wins; ties prefer X → Y → Z
+      if (absX >= absY && absX >= absZ) {
+        return pos.x >= 0 ? 1 : 0;
+      }
+      if (absY >= absX && absY >= absZ) {
+        return pos.y >= 0 ? 3 : 2;
+      }
+      return pos.z >= 0 ? 5 : 4;
+    }
+
+    function lerp(start, end, t) {
+        return start + (end - start) * t;
+    }
+
+    // const font = await font_loader.loadAsync( 'Terminal_Normal.json' );
+    // const font_geometry = new TextGeometry( 'Hello three.js!', {
+    //   font: font,
+    //   size: 80,
+    //   depth: 5,
+    //   curveSegments: 12
+    // } );
+    
+    // const font_materials = [
+    // new THREE.MeshStandardMaterial({ color: 0xeffffff, wireframe: false }),
+    // ];
+    // const font_mesh = new THREE.Mesh(font_geometry, font_materials);
+    // font_mesh.scale.set(0.01,0.01,0.01);
+    // scene.add(font_mesh);
   </script>
 </body>
 </html>
