@@ -111,6 +111,28 @@
     fillLight.position.set(-4, 2, -3);
     scene.add(fillLight);
 
+    // iOS audio shit
+    document.addEventListener("touchstart", () => {
+        cube_sfx_1.play().then(() => {
+            cube_sfx_1.pause();
+        });
+        cube_sfx_2.play().then(() => {
+            cube_sfx_2.pause();
+        });
+        cube_sfx_3.play().then(() => {
+            cube_sfx_3.pause();
+        });
+        cube_sfx_4.play().then(() => {
+            cube_sfx_4.pause();
+        });
+        cube_sfx_5.play().then(() => {
+            cube_sfx_5.pause();
+        });
+        cube_sfx_6.play().then(() => {
+            cube_sfx_6.pause();
+        });
+    }, { once: true });
+
     // ************************
     // Mesh Loading
     // ************************
